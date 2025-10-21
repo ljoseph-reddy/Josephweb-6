@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cake Shop</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background-color: #b73e3e;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .cake-gallery {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        .cake-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .cake-item img {
+            width: 120px;
+            height: 120px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #ddd;
+        }
+
+        .cake-item h3 {
+            margin: 10px 0 5px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .cake-item .price {
+            font-weight: bold;
+            color: #b73e3e;
+            font-size: 12px;
+        }
+
+        .order-section {
+            padding: 30px;
+            background-color: white;
+        }
+
+        .order-title {
+            text-align: center;
+            color: #4285f4;
+            font-size: 20px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4285f4;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            background-color: #4285f4;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .place-order-btn:hover {
+            background-color: #357ae8;
+        }
+
+        .bill-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .bill-title {
+            color: #28a745;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .total-price {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .cake-images {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">CAKE SHOP</div>
+        
+        <div class="cake-gallery">
+            <div class="cake-item">
+                <canvas id="rainbow-cake" width="120" height="120"></canvas>
+                <h3>Rainbow Cake - Rs. 300</h3>
+            </div>
+            <div class="cake-item">
+                <canvas id="chocolate-cake" width="120" height="120"></canvas>
+                <h3>Chocolate Cake - Rs. 200</h3>
+            </div>
+            <div class="cake-item">
+                <canvas id="red-velvet-cake" width="120" height="120"></canvas>
+                <h3>Red Velvet Cake - Rs. 250</h3>
+            </div>
+            <div class="cake-item">
+                <canvas id="black-forest-cake" width="120" height="120"></canvas>
+                <h3>Black Forest Cake - Rs. 350</h3>
+            </div>
+        </div>
+
+        <div class="order-section">
+            <div class="order-title">Order Cake</div>
+            
+            <div class="form-group">
+                <label for="rainbow-qty">Rainbow Cake (Quantity)</label>
+                <input type="number" id="rainbow-qty" min="0" value="2" placeholder="Enter quantity">
+            </div>
+
+            <div class="form-group">
+                <label for="chocolate-qty">Chocolate Cake (Quantity)</label>
+                <input type="number" id="chocolate-qty" min="0" value="1" placeholder="Enter quantity">
+            </div>
+
+            <div class="form-group">
+                <label for="red-velvet-qty">Red Velvet Cake (Quantity)</label>
+                <input type="number" id="red-velvet-qty" min="0" value="2" placeholder="Enter quantity">
+            </div>
+
+            <div class="form-group">
+                <label for="black-forest-qty">Black Forest Cake (Quantity)</label>
+                <input type="number" id="black-forest-qty" min="0" value="1" placeholder="Enter quantity">
+            </div>
+
+            <button class="place-order-btn" id="place-order">Place Order</button>
+
+            <div class="bill-section" id="bill-section">
+                <div class="bill-title">Purchase Order Bill!</div>
+                <div class="total-price" id="total-price">Total Price: Rs. 1550</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Draw cake images on canvas
+            drawCakes();
+            
+            // Calculate initial total
+            calculateTotal();
+            
+            // Event handlers for quantity changes
+            $('#rainbow-qty, #chocolate-qty, #red-velvet-qty, #black-forest-qty').on('input change', function() {
+                calculateTotal();
+            });
+            
+            // Place order button click
+            $('#place-order').click(function() {
+                calculateTotal();
+                alert('Order placed successfully! Total: Rs. ' + getTotalAmount());
+            });
+        });
+
+        function calculateTotal() {
+            const rainbowQty = parseInt($('#rainbow-qty').val()) || 0;
+            const chocolateQty = parseInt($('#chocolate-qty').val()) || 0;
+            const redVelvetQty = parseInt($('#red-velvet-qty').val()) || 0;
+            const blackForestQty = parseInt($('#black-forest-qty').val()) || 0;
+
+            const rainbowPrice = 300;
+            const chocolatePrice = 200;
+            const redVelvetPrice = 250;
+            const blackForestPrice = 350;
+
+            const total = (rainbowQty * rainbowPrice) + 
+                         (chocolateQty * chocolatePrice) + 
+                         (redVelvetQty * redVelvetPrice) + 
+                         (blackForestQty * blackForestPrice);
+
+            $('#total-price').text('Total Price: Rs. ' + total);
+        }
+
+        function getTotalAmount() {
+            return $('#total-price').text().replace('Total Price: Rs. ', '');
+        }
+
+        function drawCakes() {
+            // Rainbow Cake
+            const rainbowCanvas = document.getElementById('rainbow-cake');
+            const rainbowCtx = rainbowCanvas.getContext('2d');
+            
+            // Draw layered rainbow cake
+            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+            for (let i = 0; i < 5; i++) {
+                rainbowCtx.fillStyle = colors[i];
+                rainbowCtx.fillRect(20, 20 + i * 15, 80, 12);
+            }
+            rainbowCtx.fillStyle = '#f1c40f';
+            rainbowCtx.fillRect(45, 10, 30, 15); // candle
+
+            // Chocolate Cake
+            const chocolateCanvas = document.getElementById('chocolate-cake');
+            const chocolateCtx = chocolateCanvas.getContext('2d');
+            
+            chocolateCtx.fillStyle = '#8B4513';
+            chocolateCtx.fillRect(20, 30, 80, 60);
+            chocolateCtx.fillStyle = '#D2B48C';
+            chocolateCtx.fillRect(25, 35, 70, 10);
+            chocolateCtx.fillStyle = '#654321';
+            chocolateCtx.fillRect(25, 50, 70, 5);
+
+            // Red Velvet Cake
+            const redVelvetCanvas = document.getElementById('red-velvet-cake');
+            const redVelvetCtx = redVelvetCanvas.getContext('2d');
+            
+            redVelvetCtx.fillStyle = '#DC143C';
+            redVelvetCtx.fillRect(20, 30, 80, 50);
+            redVelvetCtx.fillStyle = '#FFFFFF';
+            redVelvetCtx.fillRect(20, 45, 80, 8);
+            redVelvetCtx.fillStyle = '#FF69B4';
+            redVelvetCtx.beginPath();
+            redVelvetCtx.arc(40, 25, 5, 0, 2 * Math.PI);
+            redVelvetCtx.fill();
+            redVelvetCtx.beginPath();
+            redVelvetCtx.arc(80, 25, 5, 0, 2 * Math.PI);
+            redVelvetCtx.fill();
+
+            // Black Forest Cake
+            const blackForestCanvas = document.getElementById('black-forest-cake');
+            const blackForestCtx = blackForestCanvas.getContext('2d');
+            
+            blackForestCtx.fillStyle = '#2F1B14';
+            blackForestCtx.fillRect(20, 30, 80, 50);
+            blackForestCtx.fillStyle = '#FFFFFF';
+            blackForestCtx.fillRect(20, 40, 80, 6);
+            blackForestCtx.fillStyle = '#8B0000';
+            blackForestCtx.beginPath();
+            blackForestCtx.arc(35, 20, 4, 0, 2 * Math.PI);
+            blackForestCtx.fill();
+            blackForestCtx.beginPath();
+            blackForestCtx.arc(55, 25, 4, 0, 2 * Math.PI);
+            blackForestCtx.fill();
+            blackForestCtx.beginPath();
+            blackForestCtx.arc(75, 20, 4, 0, 2 * Math.PI);
+            blackForestCtx.fill();
+        }
+    </script>
+</body>
+</html>
